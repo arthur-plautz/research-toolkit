@@ -1,0 +1,38 @@
+name: Validate skills and agents
+
+on:
+  pull_request:
+    paths:
+      - ".claude/skills/**/SKILL.md"
+      - ".claude/agents/**/*.md"
+  push:
+    branches: [main]
+    paths:
+      - ".claude/skills/**/SKILL.md"
+      - ".claude/agents/**/*.md"
+
+jobs:
+  frontmatter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check every SKILL.md and agent file has name + description frontmatter
+        run: |
+          fail=0
+          for f in .claude/skills/*/SKILL.md .claude/agents/*.md; do
+            [ -f "$f" ] || continue
+            if ! head -n1 "$f" | grep -q '^---$'; then
+              echo "::error file=$f::missing YAML frontmatter (must start with ---)"
+              fail=1
+              continue
+            fi
+            block=$(awk '/^---$/{c++; next} c==1' "$f")
+            for field in name description; do
+              if ! echo "$block" | grep -q "^${field}:"; then
+                echo "::error file=$f::frontmatter missing required '${field}:' field"
+                fail=1
+              fi
+            done
+          done
+          exit $fail

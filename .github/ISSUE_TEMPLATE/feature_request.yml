@@ -1,0 +1,26 @@
+name: Feature request
+description: Propose a new skill, agent, or a change to an existing one
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's missing or could be better
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed approach
+      description: >
+        Rough shape of the skill/agent/rule change. If you've already run this
+        through `/proposals` in a session, link or paste the resulting doc.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
