@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this toolkit in your research or tooling, please cite it as below."
+title: "Research Toolkit"
+type: software
+authors:
+  - family-names: Plautz
+    given-names: Arthur
+license: MIT
+repository-code: "https://github.com/arthur-plautz/research-toolkit"
+date-released: "2026-07-15"
