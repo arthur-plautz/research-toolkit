@@ -18,7 +18,7 @@ To download a paper PDF from open-access sources and save it to `docs/papers/`, 
 
 ## Toolkit skills
 
-Skills whose frontmatter has `metadata: {source: research-toolkit}` are installed from the research toolkit and replaced on toolkit updates. Do not edit them for project-specific behavior; put that in this file or in a skill of the project's own. An edited toolkit skill stops receiving updates.
+Skills whose frontmatter has `metadata: {source: research-toolkit}` come from the research toolkit plugin, which is rebuilt on every toolkit update. Do not edit them; put project-specific behavior in this file or in a skill of the project's own, and changes to the toolkit itself in its `.agents/` sources.
 
 ## Git restrictions
 
