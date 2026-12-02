@@ -24,7 +24,7 @@ Walk the docs in this order — each depends on answers from the ones before it:
 
 The moment a question resolves, write the answer straight into the relevant doc section — don't batch edits to the end of the session. Replace placeholder text (`{...}`) with the resolved content; never leave both the placeholder and the answer sitting in the same section.
 
-`research.md` claims that aren't common knowledge need grounding: invoke `/references` before writing them down, per `.claude/rules/references.md`.
+`research.md` claims that aren't common knowledge need grounding: invoke `/references` before writing them down, per `.agents/rules/references.md`.
 
 ## End of session
 

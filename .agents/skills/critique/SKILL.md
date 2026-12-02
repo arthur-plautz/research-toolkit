@@ -1,6 +1,6 @@
 ---
 name: critique
-description: Adversarially reviews a project document to surface shallow, fragile, or wrong statements before a real reviewer does. Spawns a read-only opus subagent that verifies load-bearing claims against ground truth (code, installed libraries, cited papers) instead of trusting the document. Handles proposals (docs/proposals/) and literature reviews (docs/reviews/) with different rubrics. Invoke with `/critique`, or when the user asks to critique, stress-test, or find weaknesses in a proposal or review.
+description: Adversarially reviews a project document to surface shallow, fragile, or wrong statements before a real reviewer does. Spawns a read-only subagent on a strong model that verifies load-bearing claims against ground truth (code, installed libraries, cited papers) instead of trusting the document. Handles proposals (docs/proposals/) and literature reviews (docs/reviews/) with different rubrics. Invoke with `/critique`, or when the user asks to critique, stress-test, or find weaknesses in a proposal or review.
 ---
 
 ## Purpose
@@ -11,7 +11,7 @@ and grounding claims are checked against ground truth (the actual code, the inst
 library source, the cited paper), not accepted on the document's word. That is what
 catches the confidently-stated premise that turns out false.
 
-This skill orchestrates; the `document-critic` opus subagent does the review. The
+This skill orchestrates; the `document-critic` subagent (strong model) does the review. The
 skill never edits the document — critique only. To act on the findings, the user
 routes to `/proposals edit` or `/literature-review edit`.
 
@@ -27,15 +27,15 @@ applying fixes (that is the `edit` mode of `/proposals` or `/literature-review`)
 ## Flow
 
 1. **Resolve the target.** Take the path or ID from the user's argument. If none was
-   given, use the document in recent conversation context; if still ambiguous, `Glob
-   docs/proposals/*.md` and `docs/reviews/*.md` and ask which one.
+   given, use the document in recent conversation context; if still ambiguous, list
+   `docs/proposals/*.md` and `docs/reviews/*.md` and ask which one.
 
 2. **Detect the type** from the path:
    - under `docs/proposals/` → `proposal`
    - under `docs/reviews/` → `literature-review`
    - anything else → `generic`
 
-3. **Spawn the `document-critic` agent** (subagent_type `document-critic`), passing
+3. **Spawn the `document-critic` subagent**, passing
    the absolute document path and the detected type. Run it and wait for its result —
    the user is waiting on the critique, so do not proceed without it. The agent is
    read-only; it reads the doc, the project docs it stands on, the code / installed

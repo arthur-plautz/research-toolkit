@@ -101,7 +101,7 @@ Already saved → docs/papers/{slug}.pdf
 
 ## Phase 2 — PDF download (native, fallback chain)
 
-Attempt sources in priority order, stopping at the first success. All downloads use native `Bash` with `curl`. Only access domains in the Safe URLs table.
+Attempt sources in priority order, stopping at the first success. All downloads use the shell with `curl`. Only access domains in the Safe URLs table.
 
 ### Tier 1 — arXiv direct (if `arxiv_id` is known)
 
@@ -176,7 +176,7 @@ After a successful download or file copy:
 3. If it **does not exist**: ask the user:
    > "Create a reference doc skeleton at `docs/references/{slug}.md`?"
 
-   If yes: copy the template from `.claude/skills/references/templates/reference.md`, fill in the following fields from the resolved metadata, and set all content sections to `{Not available — paper not read}`:
+   If yes: copy the template from `.agents/skills/references/templates/reference.md`, fill in the following fields from the resolved metadata, and set all content sections to `{Not available — paper not read}`:
    - `# {Title}` — full paper title
    - `**Authors:**` — full names (not just last names)
    - `**Year:**`

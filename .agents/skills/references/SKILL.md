@@ -1,17 +1,17 @@
 ---
 name: references
-description: Triggered automatically whenever Claude introduces, cites, or uses any new reference — from web search, deep research, or any external source. Governs how references are saved and cited.
+description: Triggered automatically whenever the agent introduces, cites, or uses any new reference — from web search, deep research, or any external source. Governs how references are saved and cited.
 ---
 
 ## Trigger
 
-This skill activates automatically whenever Claude:
+This skill activates automatically whenever the agent:
 
 - Cites a paper or book not already in `docs/references/`
 - Uses a result from web search or deep research that involves a paper, book, or academic source
 - Introduces a new method, concept, or claim backed by an external reference
 
-It is not a user-invoked command. It fires on Claude's own citation behavior.
+It is not a user-invoked command. It fires on the agent's own citation behavior.
 
 ## Grounding policy
 
@@ -33,7 +33,7 @@ Before including any reference, assess:
 
 ## Reviews as light references
 
-A `docs/reviews/{id}.md` document (produced by `/literature-review`) may be cited as a **light reference** — a shorthand for "see this review's synthesis of the topic" — in places where a quick pointer is more useful than restating the underlying sources. This does not replace the grounding rule in `CLAUDE.md`: a review is an internal project doc, so citing it alone does not ground a scientific or mechanistic claim. Any claim that needs grounding must still trace to a specific paper in the review's own References table — cite that paper directly, not the review, for the actual claim. Light references to a review are appropriate for scoping/orientation statements ("see `docs/reviews/{id}.md` for the broader landscape on this topic"), not for backing a directional or mechanistic claim.
+A `docs/reviews/{id}.md` document (produced by `/literature-review`) may be cited as a **light reference** — a shorthand for "see this review's synthesis of the topic" — in places where a quick pointer is more useful than restating the underlying sources. This does not replace the grounding rule in `AGENTS.md`: a review is an internal project doc, so citing it alone does not ground a scientific or mechanistic claim. Any claim that needs grounding must still trace to a specific paper in the review's own References table — cite that paper directly, not the review, for the actual claim. Light references to a review are appropriate for scoping/orientation statements ("see `docs/reviews/{id}.md` for the broader landscape on this topic"), not for backing a directional or mechanistic claim.
 
 ## Objectivity guardrails
 
@@ -63,7 +63,7 @@ Steps 3–10 (extract) →  one subagent call per section, sequentially
 
 ### Step 1 — Fetch PDF
 
-Spawn `subagent_type: "reference-fetcher"` (defined in `.claude/agents/reference-fetcher.md`). Pass a prompt containing:
+Spawn the `reference-fetcher` subagent (defined in `.agents/agents/reference-fetcher.md`). Pass a prompt containing:
 
 - Paper metadata: title, authors, year, DOI/URL, arXiv ID if known
 - The target slug and path: `docs/papers/{slug}.pdf`
@@ -141,7 +141,7 @@ Immediately after, append one row to `docs/references/INDEX.md`'s table: title, 
 
 ### Steps 3–10 — Extract sections
 
-Spawn `subagent_type: "reference-extractor"` once per section, **sequentially** (all calls edit the same file). For each call, pass only:
+Spawn the `reference-extractor` subagent once per section, **sequentially** (all calls edit the same file). For each call, pass only:
 
 - PDF path: `docs/papers/{slug}.pdf`
 - Output path: `docs/references/{slug}.md`
@@ -149,20 +149,20 @@ Spawn `subagent_type: "reference-extractor"` once per section, **sequentially** 
 
 Do not pass any information about why the paper is being cited, the current task, or how the paper relates to this project.
 
-Override the model per section using the Agent tool's `model` parameter:
+Override the subagent's model tier per section (`fast` → cheapest model, `balanced` → mid-tier model). If the platform cannot set a subagent's model per call, run every section on the agent's default model:
 
-| Section | Model |
-|---------|-------|
-| Abstract | haiku |
-| Summary | haiku |
-| Introduction | haiku |
-| Method | sonnet |
-| Results | sonnet |
-| Discussion | haiku |
-| Conclusion | haiku |
-| References | haiku |
+| Section | Model tier |
+|---------|------------|
+| Abstract | fast |
+| Summary | fast |
+| Introduction | fast |
+| Method | balanced |
+| Results | balanced |
+| Discussion | fast |
+| Conclusion | fast |
+| References | fast |
 
-Each agent reads the existing `.md` to locate its placeholder, reads the relevant PDF pages, and uses Edit to replace the placeholder with extracted content.
+Each agent reads the existing `.md` to locate its placeholder, reads the relevant PDF pages, and edits the file to replace the placeholder with extracted content.
 
 ---
 

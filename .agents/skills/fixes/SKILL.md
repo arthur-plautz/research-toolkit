@@ -59,7 +59,7 @@ If grounding is needed and the claim turns out to be wrong (as opposed to the co
 
 ## Phase 2 — Elicitation (Plan Mode)
 
-**Enter plan mode** immediately after confirmation.
+**Enter plan mode** (a question-only phase: ask the user, edit no files) immediately after confirmation.
 
 Ask only what you can't already infer from the conversation. Suggested question sequence (skip any already answered):
 
@@ -77,7 +77,7 @@ After collecting answers, summarize the fix in structured form and ask: **"Does 
 
 1. Generate a unique fix ID using the format: `YYYY-MM-DD-{topic-slug}` (e.g., `2026-06-21-warmup-step-fraction`). The slug is 3–5 words in kebab-case.
 2. Write the fix document to: `docs/fixes/{fix-id}.md`
-3. Use the template at `.claude/skills/fixes/templates/fix.md`.
+3. Use the template at `templates/fix.md`.
 4. Fill all sections with substantive content — no placeholder text.
 5. Only include a `## References` section if Phase 0 grounding was actually invoked; omit it otherwise (per the project's `references.md` rule: omit if no claims are cited).
 
@@ -117,7 +117,7 @@ Standard `/references` table format.
 
 ## Fix template
 
-See `.claude/skills/fixes/templates/fix.md`.
+See `templates/fix.md`.
 
 ---
 
@@ -126,7 +126,7 @@ See `.claude/skills/fixes/templates/fix.md`.
 - All fix documents live in `docs/fixes/`
 - File name: `{YYYY-MM-DD}-{topic-slug}.md`
 - Status field values: `draft`, `active`, `implemented`
-- When creating a new fix doc, check if a similar one already exists first (`Glob docs/fixes/*.md` and scan titles)
+- When creating a new fix doc, check if a similar one already exists first (list `docs/fixes/*.md` and scan titles)
 
 ---
 

@@ -73,7 +73,7 @@ If the user references an existing proposal by name or ID, skip to **Phase 4 (Ed
 
 ## Phase 2 — Elicitation (Plan Mode)
 
-**Enter plan mode** immediately after confirmation.
+**Enter plan mode** (a question-only phase: ask the user, edit no files) immediately after confirmation.
 
 In plan mode, interact with the user to collect the information needed for all proposal sections. Ask targeted questions — do not ask for information you can infer from context. Suggested question sequence:
 
@@ -93,7 +93,7 @@ After collecting answers, summarize the proposal in structured form and ask: **"
 
 1. Generate a unique proposal ID using the format: `YYYY-MM-DD-{topic-slug}` (e.g., `2026-04-03-gp-surrogate-critic`). The slug is 3–5 words in kebab-case describing the proposed change.
 2. Write the proposal document to: `docs/proposals/{proposal-id}.md`
-3. Use the template at `.claude/skills/proposals/templates/proposal.md`.
+3. Use the template at `templates/proposal.md`.
 4. Fill all sections — do not leave placeholder text. Every section must contain substantive content derived from the elicitation in Phase 2 and the references from Phase 0.
 5. The References section must follow the `/references` table format exactly.
 6. **Before writing, audit every mechanistic or directional claim** (e.g. "X improves Y", "increasing Z reduces W", "larger N leads to better Q"). Each such claim must satisfy exactly one of:
@@ -166,7 +166,7 @@ Follow the `/references` table format. Every claim in the proposal that is not c
 
 ## Proposal template
 
-See `.claude/skills/proposals/templates/proposal.md`.
+See `templates/proposal.md`.
 
 ---
 
@@ -175,7 +175,7 @@ See `.claude/skills/proposals/templates/proposal.md`.
 - All proposals live in `docs/proposals/`
 - File name: `{YYYY-MM-DD}-{topic-slug}.md`
 - Status field values: `draft`, `active`, `implemented`, `rejected`
-- When creating a new proposal, check if a similar one already exists before writing (`Glob docs/proposals/*.md` and scan titles)
+- When creating a new proposal, check if a similar one already exists before writing (list `docs/proposals/*.md` and scan titles)
 
 ---
 

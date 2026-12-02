@@ -6,7 +6,7 @@ What is currently being investigated is not fixed — see `docs/project/research
 - Source layout, class structure, data flow (unbiased, no research framing): `docs/project/architecture.md`
 - Experiment types, metrics, data outputs, analysis conventions: `docs/project/analysis.md`
 - Currently active research question and rationale: `docs/project/research.md`
-- Project context synthesis (auto-triggered): `.claude/skills/project-knowledge/SKILL.md`
+- Project context synthesis (auto-triggered): `.agents/skills/project-knowledge/SKILL.md`
 
 ## Research Capabilities
 
@@ -26,7 +26,7 @@ See `docs/project/analysis.md` for experiment types, metric definitions, data ou
 
 ## Scientific grounding
 
-**"Grounded in literature" means grounded in an actual paper, textbook, or library — not in an internal project doc.** A claim is grounded only when the concept it relies on is itself discussed, framed, or explained in a cited external source. Citing a paper *elsewhere* in the repo, or restating the claim inside a project markdown file (`research.md`, `CONTEXT.md`, a proposal, etc.), does not itself constitute grounding — those files may state and cross-reference a grounded claim, but the grounding itself must trace to the external source. This applies to every document and every response containing a scientific or methodological claim, not just `/proposals` or `/references` output. See `.claude/rules/references.md` for citation mechanics.
+**"Grounded in literature" means grounded in an actual paper, textbook, or library — not in an internal project doc.** A claim is grounded only when the concept it relies on is itself discussed, framed, or explained in a cited external source. Citing a paper *elsewhere* in the repo, or restating the claim inside a project markdown file (`research.md`, `CONTEXT.md`, a proposal, etc.), does not itself constitute grounding — those files may state and cross-reference a grounded claim, but the grounding itself must trace to the external source. This applies to every document and every response containing a scientific or methodological claim, not just `/proposals` or `/references` output. See `.agents/rules/references.md` for citation mechanics.
 
 ## Research context
 

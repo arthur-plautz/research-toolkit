@@ -4,7 +4,7 @@ These rules apply unconditionally to all documents and responses that contain ci
 
 ## What counts as grounded
 
-Per `CLAUDE.md`'s Scientific grounding rule: only an external paper, textbook, or library counts as grounding. A concept must be actually discussed there — not merely name-dropped — and an internal project doc restating or cross-referencing the claim never substitutes for that. Before citing a source for a claim, confirm the source's own text (abstract, method, or discussion section) actually makes that claim.
+Per `AGENTS.md`'s Scientific grounding rule: only an external paper, textbook, or library counts as grounding. A concept must be actually discussed there — not merely name-dropped — and an internal project doc restating or cross-referencing the claim never substitutes for that. Before citing a source for a claim, confirm the source's own text (abstract, method, or discussion section) actually makes that claim.
 
 ## Inline citation style
 
@@ -31,6 +31,6 @@ If no claims are cited (pure implementation notes, checklists, config docs), omi
 
 ## Reference summary documents
 
-Whenever a new reference is cited, immediately create `docs/references/{slug}.md` using the template at `.claude/skills/references/templates/reference.md`. Do not wait for user confirmation.
+Whenever a new reference is cited, immediately create `docs/references/{slug}.md` using the template at `.agents/skills/references/templates/reference.md`. Do not wait for user confirmation.
 
 The slug format is `{authors}-{year}-{short-title}` in kebab-case.

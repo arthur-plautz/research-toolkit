@@ -1,6 +1,6 @@
 ---
 name: project-knowledge
-description: Auto-triggered before any non-trivial implementation task, architectural question, or skill invocation. Loads and synthesizes the project knowledge docs so Claude has accurate project context before proceeding.
+description: Auto-triggered before any non-trivial implementation task, architectural question, or skill invocation. Loads and synthesizes the project knowledge docs so the agent has accurate project context before proceeding.
 ---
 
 ## Trigger

@@ -34,7 +34,7 @@ Phase 5: Edit mode       →  (optional) read existing review → targeted edits
 
 ## Phase 0 — Scoping (Plan Mode)
 
-**Enter plan mode** as soon as a topic is named. A vague topic produces a vague search — this phase exists to prevent that.
+**Enter plan mode** (a question-only phase: ask the user, edit no files) as soon as a topic is named. A vague topic produces a vague search — this phase exists to prevent that.
 
 Ask targeted questions — do not ask for anything inferable from context (e.g. `docs/project/research.md`, existing proposals, existing reviews):
 
@@ -67,7 +67,7 @@ Ask: **"Proceed with this search?"**
 
 ## Phase 2 — Broad search
 
-1. Search broadly (WebSearch, Semantic Scholar/OpenAlex queries as used by `/fetch-paper`'s resolution phase) using the confirmed terms. Cast wider than 10 — the goal is a candidate pool to filter down, not a first-10-hits list.
+1. Search broadly (web search, Semantic Scholar/OpenAlex queries as used by `/fetch-paper`'s resolution phase) using the confirmed terms. Cast wider than 10 — the goal is a candidate pool to filter down, not a first-10-hits list.
 2. Apply the `/references` relevance criteria to every candidate. Discard anything that is only superficially related or whose connection to the scoped topic requires a stretch.
 3. **The ~10-source count is exclusive to sources that directly solve, apply to, or are demonstrated on the scoped topic itself** — not sources that merely discuss an adjacent mechanism, technique, or theory in general terms. A general survey/method paper that never touches the scoped topic concretely (e.g., a curriculum-learning paper tested only on an unrelated domain, when the topic is a specific environment) does not count toward the 10, even if it is genuinely good supporting context. Such papers may still be cited in the Review section where they provide real support for a specific claim, and may still appear in the References table alongside the 10 — they just aren't counted against the target when judging whether the shortlist is "exclusive enough." When in doubt whether a candidate is direct or merely adjacent, ask the user rather than silently including or excluding it.
 4. Check `docs/references/INDEX.md` for candidates already covered — keep them in the shortlist (they still count toward the 10) but they will skip Phase 3's fetch step.
@@ -93,10 +93,10 @@ If `/fetch-paper` returns `NOT_FOUND` for a source, do not fabricate its content
 ## Phase 4 — Formalization
 
 1. Generate a unique review ID: `YYYY-MM-DD-{topic-slug}` (e.g. `2026-07-14-quality-diversity-curricula`). The slug is 3–5 words in kebab-case describing the reviewed topic.
-2. Write the review document to `docs/reviews/{review-id}.md` using the template at `.claude/skills/literature-review/templates/review.md`.
+2. Write the review document to `docs/reviews/{review-id}.md` using the template at `templates/review.md`.
 3. Structure the Review section per the comparison axis agreed in Phase 0 (sub-theme / chronology / competing approaches).
 4. **Objectivity guardrail:** the entire document is a synthesis of the literature and nothing else. It does not synthesize what this project should do about the topic, and it does not mention this project, any other internal document (a proposal, `docs/project/research.md`, another review, a fix doc), or the design decision/gap that motivated the review. The Background section states why the topic matters *in field terms* (the problem, question, or gap in the literature itself) — never "this is being reviewed to check proposal X" or "this informs decision Y." If the scoping conversation named a specific internal document or decision, that context stays in the conversation and shapes source selection only; it must not appear in `docs/reviews/{review-id}.md`. Recommendations for this project, or explicit comparisons against a specific internal document, belong in a separate proposal or in conversation — never in the review document.
-5. Every claim in the Review section must trace to a specific source in the References table — cite inline per `.claude/rules/references.md` style (Author et al., Year). Claims that can't be attributed to a specific source get removed or moved to Gaps and open questions as an explicit open question.
+5. Every claim in the Review section must trace to a specific source in the References table — cite inline per `.agents/rules/references.md` style (Author et al., Year). Claims that can't be attributed to a specific source get removed or moved to Gaps and open questions as an explicit open question.
 6. The References table must list exactly the sources confirmed in Phase 2 — no additions, no silent drops.
 
 **Announce the file path** to the user after writing: `Review written to docs/reviews/{review-id}.md`.
@@ -120,7 +120,7 @@ Triggered when the user references an existing review by ID, filename, or topic.
 - All reviews live in `docs/reviews/`
 - File name: `{YYYY-MM-DD}-{topic-slug}.md`
 - Status field values: `draft`, `active`, `superseded`
-- When starting a new review, check if a similar one already exists before searching (`Glob docs/reviews/*.md` and scan titles/scope lines)
+- When starting a new review, check if a similar one already exists before searching (list `docs/reviews/*.md` and scan titles/scope lines)
 
 ---
 
