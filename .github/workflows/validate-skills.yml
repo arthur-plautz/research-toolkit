@@ -3,16 +3,18 @@ name: Validate skills and agents
 on:
   pull_request:
     paths:
-      - ".claude/skills/**/SKILL.md"
-      - ".claude/agents/**/*.md"
+      - ".agents/**"
+      - "scripts/sync.py"
+      - "skills-lock.json"
   push:
     branches: [main]
     paths:
-      - ".claude/skills/**/SKILL.md"
-      - ".claude/agents/**/*.md"
+      - ".agents/**"
+      - "scripts/sync.py"
+      - "skills-lock.json"
 
 jobs:
-  frontmatter:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,7 +22,7 @@ jobs:
       - name: Check every SKILL.md and agent file has name + description frontmatter
         run: |
           fail=0
-          for f in .claude/skills/*/SKILL.md .claude/agents/*.md; do
+          for f in .agents/skills/*/SKILL.md .agents/agents/*.md; do
             [ -f "$f" ] || continue
             if ! head -n1 "$f" | grep -q '^---$'; then
               echo "::error file=$f::missing YAML frontmatter (must start with ---)"
@@ -36,3 +38,48 @@ jobs:
             done
           done
           exit $fail
+
+      - name: Check agent model tiers and tool names are vendor-neutral
+        run: |
+          fail=0
+          for f in .agents/agents/*.md; do
+            block=$(awk '/^---$/{c++; next} c==1' "$f")
+            model=$(echo "$block" | sed -n 's/^model: *//p')
+            if [ -n "$model" ] && ! echo "$model" | grep -qxE 'fast|balanced|strong'; then
+              echo "::error file=$f::model must be fast, balanced, or strong (got '$model')"
+              fail=1
+            fi
+            tools=$(echo "$block" | sed -n 's/^tools: *//p' | sed 's/([^)]*)//g' | tr ',' '\n' | tr -d ' ')
+            for t in $tools; do
+              if ! echo "$t" | grep -qxE 'read|edit|search|execute|web|agent'; then
+                echo "::error file=$f::unknown tool '$t' (use read, edit, search, execute, web, agent)"
+                fail=1
+              fi
+            done
+          done
+          exit $fail
+
+      - name: Check canonical files carry no vendor-specific names
+        run: |
+          vendored=$(jq -r '.skills | keys[]' skills-lock.json | sed 's#^#.agents/skills/#')
+          files=$(find .agents -type f -name '*.md' | while read -r f; do
+            skip=0
+            for v in $vendored; do case "$f" in "$v"/*) skip=1 ;; esac; done
+            [ $skip -eq 0 ] && echo "$f"
+          done)
+          pattern='\.claude/|\.gemini/|\.codex/|CLAUDE\.md|GEMINI\.md|subagent_type|Agent tool|WebFetch|WebSearch|\b(haiku|sonnet|opus)\b'
+          if grep -nE "$pattern" $files; then
+            echo "::error::vendor-specific names found in canonical files; see INSTALL.md Step 3 for the neutral conventions"
+            exit 1
+          fi
+
+      - name: Smoke-test the copy script
+        run: |
+          target=$(mktemp -d)
+          python3 scripts/sync.py copy --target "$target" --vendor ci --skills-dir .vendor/skills --agents-dir .vendor/agents --rules-dir .vendor/rules
+          python3 scripts/sync.py record --target "$target"
+          if grep -rn '\.agents/\(skills\|agents\|rules\)/' "$target/.vendor"; then
+            echo "::error::canonical .agents/ paths left unrewritten in installed copy"
+            exit 1
+          fi
+          python3 scripts/sync.py copy --target "$target" --vendor ci --skills-dir .vendor/skills --agents-dir .vendor/agents --rules-dir .vendor/rules | grep -q '^written:'
