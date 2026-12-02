@@ -16,6 +16,10 @@ To track a bug fix or implementation correction (behavior that deviates from spe
 
 To download a paper PDF from open-access sources and save it to `docs/papers/`, invoke the `/fetch-paper` skill. Accepts an arXiv ID, DOI, or title. Resolves metadata via Semantic Scholar/OpenAlex/Unpaywall, downloads the PDF with the correct slug filename, and optionally creates a reference doc skeleton.
 
+## Toolkit skills
+
+Skills whose frontmatter has `metadata: {source: research-toolkit}` are installed from the research toolkit and replaced on toolkit updates. Do not edit them for project-specific behavior; put that in this file or in a skill of the project's own. An edited toolkit skill stops receiving updates.
+
 ## Git restrictions
 
 **DO NOT execute `git commit` or `git push` without explicit user authorization.** These operations are destructive and affect shared state. The user must explicitly approve any commit or push before execution. This applies even if the user has previously approved similar operations — always confirm first.

@@ -2,7 +2,9 @@
 """Copy or update the toolkit's canonical files into a project for one vendor.
 
 Mechanical only: it copies files and rewrites canonical `.agents/...` paths to
-the vendor directories passed in. Vendor knowledge (which directories, which
+the vendor directories passed in, and tags each installed SKILL.md with
+`metadata: {source: research-toolkit}` so agents can tell toolkit skills from
+the project's own. Vendor knowledge (which directories, which
 wording) lives in INSTALL.md, which the installing agent follows. Python 3.8+,
 standard library only.
 
@@ -26,6 +28,7 @@ from pathlib import Path
 SOURCE = Path(__file__).resolve().parent.parent
 CANON = SOURCE / ".agents"
 MANIFEST = ".research-toolkit.json"
+MARKER = "research-toolkit"
 TEXT_SUFFIXES = {".md", ".txt", ".yaml", ".yml", ".json", ".toml"}
 
 
@@ -72,6 +75,23 @@ def rewrite(text, args):
     return text
 
 
+def mark(text):
+    """Tag a SKILL.md as toolkit-owned via the spec's `metadata` field."""
+    lines = text.split("\n")
+    if lines[0] != "---" or "---" not in lines[1:]:
+        return text
+    end = lines.index("---", 1)
+    block = lines[1:end]
+    if any(line.strip() == f"source: {MARKER}" for line in block):
+        return text
+    if "metadata:" in block:
+        at = lines.index("metadata:", 1) + 1
+        lines.insert(at, f"  source: {MARKER}")
+    else:
+        lines[end:end] = ["metadata:", f"  source: {MARKER}"]
+    return "\n".join(lines)
+
+
 def load_manifest(target):
     path = target / MANIFEST
     return json.loads(path.read_text()) if path.is_file() else {"files": {}}
@@ -102,7 +122,10 @@ def cmd_copy(args):
                 continue
         data = src.read_bytes()
         if src.suffix in TEXT_SUFFIXES:
-            data = rewrite(data.decode(), args).encode()
+            text = rewrite(data.decode(), args)
+            if rel.name == "SKILL.md" and rel.parent.parent == Path(args.skills_dir):
+                text = mark(text)
+            data = text.encode()
         if not args.dry_run:
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(data)

@@ -82,4 +82,10 @@ jobs:
             echo "::error::canonical .agents/ paths left unrewritten in installed copy"
             exit 1
           fi
+          for f in "$target"/.vendor/skills/*/SKILL.md; do
+            if [ "$(awk '/^---$/{c++; next} c==1' "$f" | grep -c '^  source: research-toolkit$')" != 1 ]; then
+              echo "::error file=$f::installed SKILL.md must carry exactly one metadata source: research-toolkit marker"
+              exit 1
+            fi
+          done
           python3 scripts/sync.py copy --target "$target" --vendor ci --skills-dir .vendor/skills --agents-dir .vendor/agents --rules-dir .vendor/rules | grep -q '^written:'

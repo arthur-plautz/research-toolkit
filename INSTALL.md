@@ -71,6 +71,7 @@ Then:
 - **Instructions file**: create the target's `AGENTS.md` from `.agents/AGENTS.example.md` (replace `{project}` with the project name). If one exists, append the toolkit sections between `<!-- research-toolkit:start -->` and `<!-- research-toolkit:end -->` instead, replacing that block on updates. If the vendor loads another file, make it import or point to `AGENTS.md` using the vendor's syntax.
 - **Rules without a rules directory**: inline each `.agents/rules/*.md` into the instructions file's toolkit block under its own heading.
 - **Vendored skills** (those listed in `skills-lock.json`): tailor frontmatter only, never the body.
+- **Ownership marker**: the script adds `metadata: {source: research-toolkit}` to every installed `SKILL.md`. Keep it; it is how agents tell toolkit skills from the project's own. Remove it only if the vendor rejects the `metadata` field, and report that.
 - If the vendor reads `.agents/skills/` in addition to its own directory, tell the user that canonical skills elsewhere in the target could load twice.
 
 ## Step 4 — Record

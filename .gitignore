@@ -10,3 +10,5 @@ CLAUDE.md
 GEMINI.md
 AGENTS.md
 .research-toolkit.json
+
+__pycache__/
