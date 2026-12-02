@@ -58,6 +58,7 @@ docs/
 | `/critique` | Adversarially stress-test a proposal or literature review before a real reviewer does. |
 | `/grilling`, `/grill-with-docs` | Interview-style stress-testing of a plan or design; the `-with-docs` variant also maintains a glossary/ADRs as you go. |
 | `/domain-modeling` | Build and sharpen a project's domain vocabulary and record architectural decisions. |
+| `/handoff` | Write a handoff doc so a fresh session can pick up the current work. |
 | `/wayfinder` | Chart a large, foggy piece of work as a map of decision tickets and resolve them one at a time. |
 | `/teach` | Learn a topic over multiple sessions; keeps a mission, resources, lessons, and learning records in the current directory. |
 | `/retro` | Review a past session and suggest improvements to the agent's environment (navigation, automated checks, steering files). |
