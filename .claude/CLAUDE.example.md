@@ -14,8 +14,6 @@ To propose a new method, implementation change, approach shift, or alternative v
 
 To track a bug fix or implementation correction (behavior that deviates from spec, an unscaled constant, a broken invariant, a paper-reproducibility mismatch) rather than a new method or alternative, invoke the `/fixes` skill instead. It's a lighter-weight version of `/proposals` — short confirmation, brief plan-mode Q&A, and a smaller document in `docs/fixes/`. Use `/proposals` if the change introduces a new approach; use `/fixes` if it corrects the current one.
 
-To run analysis scripts and generate figures or tables from experiment data, invoke the `/analysis` skill. It guides the user through selecting an analysis, collecting experiment/seed/path arguments, and executing the corresponding script.
-
 To download a paper PDF from open-access sources and save it to `docs/papers/`, invoke the `/fetch-paper` skill. Accepts an arXiv ID, DOI, or title. Resolves metadata via Semantic Scholar/OpenAlex/Unpaywall, downloads the PDF with the correct slug filename, and optionally creates a reference doc skeleton.
 
 ## Git restrictions

@@ -9,7 +9,7 @@ This skill activates automatically — it is not a user slash command. Trigger i
 
 - Starting any non-trivial implementation task (new feature, refactor, bug investigation)
 - Answering questions about project structure, source layout, or research method
-- Before invoking `/proposals` or `/analysis`
+- Before invoking `/proposals` or `/fixes`
 - When a user question implies uncertainty about how the project is organized
 
 Do not trigger it for trivial one-line edits, doc fixes, or questions that are clearly self-contained.

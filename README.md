@@ -55,7 +55,6 @@ docs/
 | `/literature-review` | Run a scoped literature review and write a synthesis doc. |
 | `/fetch-paper` | Download a paper PDF from open-access sources by title, DOI, or arXiv ID. |
 | `/references` | *(auto-triggered)* Save and cite a reference correctly whenever one is introduced. |
-| `/analysis` | Run this project's analysis scripts against experiment data and display results inline. |
 | `/critique` | Adversarially stress-test a proposal or literature review before a real reviewer does. |
 | `/grilling`, `/grill-with-docs` | Interview-style stress-testing of a plan or design; the `-with-docs` variant also maintains a glossary/ADRs as you go. |
 | `/domain-modeling` | Build and sharpen a project's domain vocabulary and record architectural decisions. |
