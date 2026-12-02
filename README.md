@@ -1,34 +1,37 @@
 # Research Toolkit
 
-A project-agnostic [Claude Code](https://claude.com/claude-code) toolkit for running a research project: proposing and tracking changes, running literature reviews, managing citations, and keeping a living set of project-knowledge docs — all as structured, repeatable skills instead of ad-hoc prompting.
+A project- and vendor-agnostic toolkit for coding agents (Claude Code, GitHub Copilot, Gemini CLI, Codex, …) for running a research project: proposing and tracking changes, running literature reviews, managing citations, and keeping a living set of project-knowledge docs — all as structured, repeatable skills instead of ad-hoc prompting.
 
-This repo is a **template**. It ships no research code of its own — drop its `.claude/` and `docs/project/` directories into a research project (or start a new one from this repo) and use `/update-project-knowledge` to fill in the blanks for that project.
+This repo is a **template**. It ships no research code of its own. Its skills, subagents, and rules are kept once, in a vendor-agnostic form under `.agents/`; your coding agent installs a copy tailored to its own conventions into your project, then `/update-project-knowledge` fills in the blanks for that project.
 
 ## Why this exists
 
-Research work in an agentic coding session tends to drift: the same questions get re-litigated every session, citations get asserted without checking the source, and "what are we even investigating right now" becomes tribal knowledge. This toolkit fixes that by giving Claude Code:
+Research work in an agentic coding session tends to drift: the same questions get re-litigated every session, citations get asserted without checking the source, and "what are we even investigating right now" becomes tribal knowledge. This toolkit fixes that by giving your coding agent:
 
 - A **single source of truth** for the active research question (`docs/project/research.md`) instead of it being restated (and drifting out of sync) across every doc.
 - A **grounding discipline**: any scientific or mechanistic claim must trace to an actual paper, textbook, or library — not to another internal doc restating it.
 - A **versioned paper trail** for proposals and fixes, so "why did we do it this way" has an answer.
-- **Auto-loaded project context** before non-trivial work, so Claude doesn't have to be re-briefed every session.
+- **Auto-loaded project context** before non-trivial work, so the agent doesn't have to be re-briefed every session.
 
 ## Getting started
 
-1. **Prerequisite**: [Claude Code](https://claude.com/claude-code) installed and authenticated.
-2. Copy `.claude/` and `docs/project/` into your project (or clone this repo as the start of a new one).
-3. Copy `.claude/CLAUDE.example.md` to `.claude/CLAUDE.md` and replace `{project}` at the top with your project's name — only `CLAUDE.md` is auto-loaded by Claude Code, so the example file is inert until you do this.
-4. Run `/update-project-knowledge` — this interviews you (one question at a time, with a recommended answer offered for each) to fill in `docs/project/overview.md`, `architecture.md`, `analysis.md`, and `research.md`.
-5. Start working. `/project-knowledge` auto-loads that context before any non-trivial task; the other skills below are invoked as needed.
+1. **Prerequisite**: a coding agent that supports [Agent Skills](https://agentskills.io) (Claude Code, GitHub Copilot, Gemini CLI, Codex, …), and Python 3.8+ for the copy script.
+2. Clone this repo, open your agent in it, and ask: *"Follow `INSTALL.md` to install the toolkit into `<path to your project>`."* The agent checks its vendor's official docs, runs `scripts/sync.py` to copy the skills, subagents, rules, and `docs/project/` templates, tailors their wording to the vendor, and reports what it changed. To install into this repo itself, give its own path.
+3. In your project, run `/update-project-knowledge` — this interviews you (one question at a time, with a recommended answer offered for each) to fill in `docs/project/overview.md`, `architecture.md`, `analysis.md`, and `research.md`.
+4. Start working. `/project-knowledge` auto-loads that context before any non-trivial task; the other skills below are invoked as needed.
+
+To update later, pull this repo and ask the agent to follow `INSTALL.md` again. Files you edited since the last install are kept and listed, not overwritten.
 
 ## What's in here
 
 ```
-.claude/
-├── CLAUDE.md              — entry point: points Claude at the docs and skills below
+.agents/                    — canonical, vendor-agnostic sources (edit these)
+├── AGENTS.example.md       — template for the project's instructions file
 ├── agents/                 — specialized subagents (see table)
 ├── rules/                  — always-on policies (citation mechanics, output conventions)
 └── skills/                 — slash-command and auto-triggered skills (see table)
+INSTALL.md                  — instructions a coding agent follows to install or update the toolkit
+scripts/sync.py             — copies .agents/ into a project for one vendor
 docs/
 └── project/                — the living project-knowledge docs (overview/architecture/analysis/research)
 ```
@@ -62,7 +65,7 @@ docs/
 | `/wayfinder` | Chart a large, foggy piece of work as a map of decision tickets and resolve them one at a time. |
 | `/teach` | Learn a topic over multiple sessions; keeps a mission, resources, lessons, and learning records in the current directory. |
 | `/retro` | Review a past session and suggest improvements to the agent's environment (navigation, automated checks, steering files). |
-| `/writing-for-agents` | Write or tighten agent-facing text: `CLAUDE.md`, skills, prompts. |
+| `/writing-for-agents` | Write or tighten agent-facing text: `AGENTS.md`, skills, prompts. |
 
 ### Agents
 
@@ -75,9 +78,9 @@ docs/
 
 ## Conventions this toolkit enforces
 
-- **Grounding**: a claim is only "grounded" if it traces to an external paper, textbook, or library — see `.claude/rules/references.md`.
+- **Grounding**: a claim is only "grounded" if it traces to an external paper, textbook, or library — see `.agents/rules/references.md`.
 - **One research question, one place**: `docs/project/research.md` is the only doc allowed to state the currently active research question.
-- **No volatile paths in docs**: never hardcode paths under `data/`/`figures/` in a doc — describe outputs by experiment type and metric instead (`.claude/rules/outputs.md`).
+- **No volatile paths in docs**: never hardcode paths under `data/`/`figures/` in a doc — describe outputs by experiment type and metric instead (`.agents/rules/outputs.md`).
 - **Fixes vs. proposals**: a fix corrects the current approach; a proposal changes what the approach does. Use the matching skill.
 
 ## Contributing

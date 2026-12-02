@@ -8,6 +8,6 @@
 
 ## Checklist
 
-- [ ] I ran the golden path of any skill/agent I changed in an actual Claude Code session
+- [ ] I ran the golden path of any skill/agent I changed in an actual agent session, installed via `INSTALL.md`
 - [ ] I updated `README.md`'s skill/agent tables if I added or removed one
 - [ ] I kept the diff scoped to one concern

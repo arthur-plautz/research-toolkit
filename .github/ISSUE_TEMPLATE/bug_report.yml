@@ -7,14 +7,14 @@ body:
     id: location
     attributes:
       label: Affected skill/agent/rule
-      placeholder: ".claude/skills/proposals/SKILL.md"
+      placeholder: ".agents/skills/proposals/SKILL.md"
     validations:
       required: true
   - type: textarea
     id: what-happened
     attributes:
       label: What happened
-      description: What did Claude actually do?
+      description: What did the agent actually do?
     validations:
       required: true
   - type: textarea
@@ -34,6 +34,6 @@ body:
     id: environment
     attributes:
       label: Environment
-      placeholder: Claude Code version, OS
+      placeholder: Agent and version (e.g. Claude Code 2.x, Copilot CLI), OS
     validations:
       required: false
