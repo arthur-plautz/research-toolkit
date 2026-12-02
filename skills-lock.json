@@ -24,6 +24,30 @@
       "sourceType": "github",
       "skillPath": "skills/productivity/handoff/SKILL.md",
       "computedHash": "5d0f81e38abe6b984e1feaa731927de5291d040982106ac513cf54ec240e00ec"
+    },
+    "retro": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "skillPath": "skills/engineering/retro/SKILL.md",
+      "computedHash": "994a8fab1cd72b1241f23c8ad12b8525c38570ac51c3dc07960b135ed0476077"
+    },
+    "teach": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "skillPath": "skills/productivity/teach/SKILL.md",
+      "computedHash": "1e99da27c4ea4d36824e75bea42401b68be4830482414df609ff1d353a22acaa"
+    },
+    "wayfinder": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "skillPath": "skills/engineering/wayfinder/SKILL.md",
+      "computedHash": "52432a1ba2d5c1a6e5871280fd6005b92f1b07e2b178971eeb3ef830cbfa1462"
+    },
+    "writing-for-agents": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "skillPath": "skills/productivity/writing-for-agents/SKILL.md",
+      "computedHash": "7129c9c4ad43b60e8ad57065df5092163b2654458b64c9746f9dc97ed03f68b0"
     }
   }
 }
