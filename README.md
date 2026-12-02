@@ -59,7 +59,6 @@ docs/
 | `/critique` | Adversarially stress-test a proposal or literature review before a real reviewer does. |
 | `/grilling`, `/grill-with-docs` | Interview-style stress-testing of a plan or design; the `-with-docs` variant also maintains a glossary/ADRs as you go. |
 | `/domain-modeling` | Build and sharpen a project's domain vocabulary and record architectural decisions. |
-| `/read-aloud` | Have a document read aloud locally via offline TTS. |
 
 ### Agents
 
