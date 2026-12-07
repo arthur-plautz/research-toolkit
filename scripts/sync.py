@@ -13,6 +13,8 @@ the installing agent follows. Python 3.8+, standard library only.
 canonical path rewritten to an absolute path inside that plugin and each
 SKILL.md tagged `metadata: {source: research-toolkit}` so agents can tell
 toolkit skills from a project's own. dist/<vendor>/ is the marketplace root.
+The plugin root's build.json records the vendor, this clone's path and the
+commit built, so an installed plugin can find its way back here to update.
 
 `project` creates the project-knowledge docs a project needs, never
 overwriting one that exists.
@@ -95,8 +97,8 @@ def cmd_build(args):
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(data)
         print(f"written: {dest.relative_to(SOURCE).as_posix()}")
-    build = {"vendor": args.vendor, "source_commit": source_commit()}
-    (market / "build.json").write_text(json.dumps(build, indent=2) + "\n")
+    build = {"vendor": args.vendor, "source": SOURCE.as_posix(), "source_commit": source_commit()}
+    (root / "build.json").write_text(json.dumps(build, indent=2) + "\n")
     print(f"plugin root: {root}")
     print(f"marketplace root: {market}")
 

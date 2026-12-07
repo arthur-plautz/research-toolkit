@@ -46,7 +46,7 @@ It wipes and regenerates `dist/<vendor>/`:
 
 - `dist/<vendor>/` is the **marketplace root** (for vendors that need one).
 - `dist/<vendor>/research-toolkit/` is the **plugin root**, holding `skills/`, `agents/`, `rules/` and `AGENTS.example.md`. Canonical `.agents/...` paths are rewritten to absolute paths inside it, and every `SKILL.md` carries `metadata: {source: research-toolkit}`.
-- `dist/<vendor>/build.json` records the toolkit commit it was built from.
+- `dist/<vendor>/research-toolkit/build.json` records the vendor, this clone's path and the toolkit commit it was built from. The `update-toolkit` skill reads it to find the clone; keep it in the plugin root.
 
 ### Step 3 — Tailor the plugin
 
@@ -76,7 +76,7 @@ Then:
 
 Run the vendor's command to register the marketplace or plugin from `dist/<vendor>/`, at user scope. Prefer a mechanism that loads the directory live, so a rebuild reaches every project without reinstalling. If it is cached, tell the user the refresh command to run after each rebuild. If registration must happen outside this session (an interactive-only command), give the user the exact command.
 
-On a rebuild, re-register only if Step 1 says the vendor caches. Then compare `build.json`'s previous commit with the new one (`git diff <old>..HEAD --stat -- .agents/AGENTS.example.md .agents/rules`) and tell the user which projects need Part B again.
+On a rebuild, re-register only if Step 1 says the vendor caches. Then compare the previous `build.json`'s `source_commit` (note it before Step 2, which wipes it) with the new one (`git diff <old>..HEAD --stat -- .agents/AGENTS.example.md .agents/rules`) and tell the user which projects need Part B again.
 
 ## Part B — Set up a project
 
@@ -90,7 +90,7 @@ It creates any missing `docs/project/*.md` and never overwrites one.
 
 Then, in the target:
 
-- **Instructions file**: build the toolkit section from `dist/<vendor>/research-toolkit/AGENTS.example.md` (replace `{project}` with the project name), with each `rules/*.md` inlined under its own heading, since plugins cannot ship always-on rules. Write it to the target's `AGENTS.md`, or, if one exists, between `<!-- research-toolkit:start <commit> -->` and `<!-- research-toolkit:end -->`, replacing that block if present. `<commit>` is the `source_commit` from `build.json`. If the vendor loads another file, make it import or point to `AGENTS.md` using the vendor's syntax.
+- **Instructions file**: build the toolkit section from `dist/<vendor>/research-toolkit/AGENTS.example.md` (replace `{project}` with the project name), with each `rules/*.md` inlined under its own heading, since plugins cannot ship always-on rules. Write it to the target's `AGENTS.md`, or, if one exists, between `<!-- research-toolkit:start <commit> -->` and `<!-- research-toolkit:end -->`, replacing that block if present. `<commit>` is the `source_commit` from the plugin root's `build.json`. If the vendor loads another file, make it import or point to `AGENTS.md` using the vendor's syntax.
 - **No machine paths in committed files**: the instructions file is committed, so replace every absolute `dist/` path in the toolkit section with a name the agent can resolve anywhere: a skill by name (the `project-knowledge` skill), a rule by its heading in the same file (the References section below), a skill's own file by the skill and relative path (the `references` skill's `templates/reference.md`).
 - **Enable the plugin** for the project in the vendor's committed project settings, if Step 1 found one, merging into any existing file. If the vendor has none, tell the user it is enabled for every project on this machine, or give the vendor's per-workspace enable command.
 - **Earlier copy-based install**: if the target has `.research-toolkit.json`, it was set up by copying. The copied skills would now load alongside the plugin's. List the files it names, ask the user, and delete them and the manifest only on a yes.
