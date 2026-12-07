@@ -2,7 +2,7 @@
 
 A project- and vendor-agnostic toolkit for coding agents (Claude Code, GitHub Copilot, Gemini CLI, Codex, …) for running a research project: proposing and tracking changes, running literature reviews, managing citations, and keeping a living set of project-knowledge docs — all as structured, repeatable skills instead of ad-hoc prompting.
 
-This repo is a **template**. It ships no research code of its own. Its skills, subagents, and rules are kept once, in a vendor-agnostic form under `.agents/`; your coding agent installs a copy tailored to its own conventions into your project, then `/update-project-knowledge` fills in the blanks for that project.
+This repo is a **template**. It ships no research code of its own. Its skills, subagents, and rules are kept once, in a vendor-agnostic form under `.agents/`; your coding agent builds them into a local plugin tailored to its own conventions, your projects enable that plugin, and `/update-project-knowledge` fills in the blanks for each project.
 
 ## Why this exists
 
@@ -15,12 +15,12 @@ Research work in an agentic coding session tends to drift: the same questions ge
 
 ## Getting started
 
-1. **Prerequisite**: a coding agent that supports [Agent Skills](https://agentskills.io) (Claude Code, GitHub Copilot, Gemini CLI, Codex, …), and Python 3.8+ for the copy script.
-2. Clone this repo, open your agent in it, and ask: *"Follow `INSTALL.md` to install the toolkit into `<path to your project>`."* The agent checks its vendor's official docs, runs `scripts/sync.py` to copy the skills, subagents, rules, and `docs/project/` templates, tailors their wording to the vendor, and reports what it changed. To install into this repo itself, give its own path.
+1. **Prerequisite**: a coding agent with [Agent Skills](https://agentskills.io) and local plugins or extensions (Claude Code, GitHub Copilot CLI, Gemini CLI, Codex, …), and Python 3.8+ for the build script.
+2. Clone this repo once, somewhere permanent, open your agent in it, and ask: *"Follow `INSTALL.md` to set up the toolkit for `<path to your project>`."* The agent checks its vendor's official docs, builds a tailored plugin under `dist/` in the clone, registers it on your machine, and sets up the project: an `AGENTS.md` section with the toolkit's rules, the `docs/project/` templates, and the setting that enables the plugin there.
 3. In your project, run `/update-project-knowledge` — this interviews you (one question at a time, with a recommended answer offered for each) to fill in `docs/project/overview.md`, `architecture.md`, `analysis.md`, and `research.md`.
 4. Start working. `/project-knowledge` auto-loads that context before any non-trivial task; the other skills below are invoked as needed.
 
-To update later, pull this repo and ask the agent to follow `INSTALL.md` again. Files you edited since the last install are kept and listed, not overwritten.
+The skills stay in the clone, not in your projects, so your project's own skills sit apart from the toolkit's, which are namespaced where the vendor supports it and always tagged `metadata: {source: research-toolkit}`. To update, run `/update-toolkit` in any project: it pulls the clone, rebuilds and re-registers the plugin, which then reaches every project, and refreshes that project's `AGENTS.md` section if the toolkit's rules changed. Run it in each other project to refresh theirs. Teammates each need their own clone with the plugin built.
 
 ## What's in here
 
@@ -30,8 +30,8 @@ To update later, pull this repo and ask the agent to follow `INSTALL.md` again. 
 ├── agents/                 — specialized subagents (see table)
 ├── rules/                  — always-on policies (citation mechanics, output conventions)
 └── skills/                 — slash-command and auto-triggered skills (see table)
-INSTALL.md                  — instructions a coding agent follows to install or update the toolkit
-scripts/sync.py             — copies .agents/ into a project for one vendor
+INSTALL.md                  — instructions a coding agent follows to build, register and set up the toolkit
+scripts/sync.py             — builds .agents/ into dist/<vendor>/ as a local plugin; seeds a project's docs/project/
 docs/
 └── project/                — the living project-knowledge docs (overview/architecture/analysis/research)
 ```
@@ -66,6 +66,7 @@ docs/
 | `/teach` | Learn a topic over multiple sessions; keeps a mission, resources, lessons, and learning records in the current directory. |
 | `/retro` | Review a past session and suggest improvements to the agent's environment (navigation, automated checks, steering files). |
 | `/writing-for-agents` | Write or tighten agent-facing text: `AGENTS.md`, skills, prompts. |
+| `/update-toolkit` | Pull the toolkit clone, rebuild and re-register the plugin, and refresh the project's toolkit section. |
 
 ### Agents
 

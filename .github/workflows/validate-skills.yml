@@ -73,13 +73,20 @@ jobs:
             exit 1
           fi
 
-      - name: Smoke-test the copy script
+      - name: Smoke-test the build and project scripts
         run: |
-          target=$(mktemp -d)
-          python3 scripts/sync.py copy --target "$target" --vendor ci --skills-dir .vendor/skills --agents-dir .vendor/agents --rules-dir .vendor/rules
-          python3 scripts/sync.py record --target "$target"
-          if grep -rn '\.agents/\(skills\|agents\|rules\)/' "$target/.vendor"; then
-            echo "::error::canonical .agents/ paths left unrewritten in installed copy"
+          python3 scripts/sync.py build --vendor ci
+          root=dist/ci/research-toolkit
+          if grep -rn '\.agents/\(skills\|agents\|rules\)/' "$root"; then
+            echo "::error::canonical .agents/ paths left unrewritten in the built plugin"
             exit 1
           fi
-          python3 scripts/sync.py copy --target "$target" --vendor ci --skills-dir .vendor/skills --agents-dir .vendor/agents --rules-dir .vendor/rules | grep -q '^written:'
+          for f in "$root"/skills/*/SKILL.md; do
+            if [ "$(awk '/^---$/{c++; next} c==1' "$f" | grep -c '^  source: research-toolkit$')" != 1 ]; then
+              echo "::error file=$f::built SKILL.md must carry exactly one metadata source: research-toolkit marker"
+              exit 1
+            fi
+          done
+          target=$(mktemp -d)
+          python3 scripts/sync.py project --target "$target" | grep -q '^created:'
+          python3 scripts/sync.py project --target "$target" | grep -q '^kept:'

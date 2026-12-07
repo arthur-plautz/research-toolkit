@@ -1,36 +1,37 @@
 #!/usr/bin/env python3
-"""Copy or update the toolkit's canonical files into a project for one vendor.
+"""Build the toolkit as a local plugin for one vendor, and seed a project.
 
-Mechanical only: it copies files and rewrites canonical `.agents/...` paths to
-the vendor directories passed in. Vendor knowledge (which directories, which
-wording) lives in INSTALL.md, which the installing agent follows. Python 3.8+,
-standard library only.
+Mechanical only: it copies files and rewrites canonical `.agents/...` paths.
+Vendor knowledge (manifests, wording, registration) lives in INSTALL.md, which
+the installing agent follows. Python 3.8+, standard library only.
 
-    sync.py copy   --target DIR --vendor NAME --skills-dir REL
-                   [--agents-dir REL [--agents-ext .md]] [--rules-dir REL]
-                   [--force] [--prune] [--dry-run]
-    sync.py record --target DIR
+    sync.py build   --vendor NAME [--agents-ext .md]
+    sync.py project --target DIR
 
-`copy` never overwrites a file that was edited after the last `record`, or one
-the toolkit did not install, unless --force. `record` stores the hashes of the
-installed files after tailoring, so the next `copy` can tell edits apart.
+`build` regenerates dist/<vendor>/research-toolkit/ (the plugin root) from
+`.agents/`: skills/, agents/, rules/ and AGENTS.example.md, with every
+canonical path rewritten to an absolute path inside that plugin and each
+SKILL.md tagged `metadata: {source: research-toolkit}` so agents can tell
+toolkit skills from a project's own. dist/<vendor>/ is the marketplace root.
+The plugin root's build.json records the vendor, this clone's path and the
+commit built, so an installed plugin can find its way back here to update.
+
+`project` creates the project-knowledge docs a project needs, never
+overwriting one that exists.
 """
 import argparse
-import hashlib
 import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 SOURCE = Path(__file__).resolve().parent.parent
 CANON = SOURCE / ".agents"
-MANIFEST = ".research-toolkit.json"
+PLUGIN = "research-toolkit"
+MARKER = "research-toolkit"
 TEXT_SUFFIXES = {".md", ".txt", ".yaml", ".yml", ".json", ".toml"}
-
-
-def sha256(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def source_commit():
@@ -43,135 +44,89 @@ def source_commit():
         return None
 
 
-def plan(args):
-    """Yield (source file, destination relative to target, create_only)."""
+def plan(ext):
+    """Yield (source file, destination relative to the plugin root)."""
     for skill in sorted(p for p in (CANON / "skills").iterdir() if (p / "SKILL.md").is_file()):
         for f in sorted(p for p in skill.rglob("*") if p.is_file()):
-            yield f, Path(args.skills_dir) / skill.name / f.relative_to(skill), False
-    if args.agents_dir:
-        for f in sorted((CANON / "agents").glob("*.md")):
-            yield f, Path(args.agents_dir) / (f.stem + args.agents_ext), False
-    if args.rules_dir:
-        for f in sorted((CANON / "rules").glob("*.md")):
-            yield f, Path(args.rules_dir) / f.name, False
-    for f in sorted((SOURCE / "docs" / "project").glob("*.md")):
-        yield f, Path("docs/project") / f.name, True
+            yield f, Path("skills") / skill.name / f.relative_to(skill)
+    for f in sorted((CANON / "agents").glob("*.md")):
+        yield f, Path("agents") / (f.stem + ext)
+    for f in sorted((CANON / "rules").glob("*.md")):
+        yield f, Path("rules") / f.name
+    yield CANON / "AGENTS.example.md", Path("AGENTS.example.md")
 
 
-def rewrite(text, args):
-    """Point canonical `.agents/...` paths at the vendor directories."""
-    text = text.replace(".agents/skills/", args.skills_dir.rstrip("/") + "/")
-    if args.agents_dir:
-        text = re.sub(
-            r"\.agents/agents/([\w-]+)\.md",
-            lambda m: f"{args.agents_dir.rstrip('/')}/{m.group(1)}{args.agents_ext}",
-            text,
-        )
-    if args.rules_dir:
-        text = text.replace(".agents/rules/", args.rules_dir.rstrip("/") + "/")
-    return text
+def rewrite(text, root, ext):
+    """Point canonical `.agents/...` paths at the built plugin."""
+    text = text.replace(".agents/skills/", f"{root}/skills/")
+    text = re.sub(r"\.agents/agents/([\w-]+)\.md", lambda m: f"{root}/agents/{m.group(1)}{ext}", text)
+    return text.replace(".agents/rules/", f"{root}/rules/")
 
 
-def load_manifest(target):
-    path = target / MANIFEST
-    return json.loads(path.read_text()) if path.is_file() else {"files": {}}
+def mark(text):
+    """Tag a SKILL.md as toolkit-owned via the spec's `metadata` field."""
+    lines = text.split("\n")
+    if lines[0] != "---" or "---" not in lines[1:]:
+        return text
+    end = lines.index("---", 1)
+    block = lines[1:end]
+    if any(line.strip() == f"source: {MARKER}" for line in block):
+        return text
+    if "metadata:" in block:
+        lines.insert(lines.index("metadata:", 1) + 1, f"  source: {MARKER}")
+    else:
+        lines[end:end] = ["metadata:", f"  source: {MARKER}"]
+    return "\n".join(lines)
 
 
-def cmd_copy(args):
-    target = Path(args.target).resolve()
-    manifest = load_manifest(target)
-    known = manifest["files"]
-    written, kept, wanted = [], [], set()
-
-    for src, rel, create_only in plan(args):
-        dest = target / rel
-        key = rel.as_posix()
-        wanted.add(key)
-        if dest.resolve() == src.resolve():
-            if create_only:
-                continue
-            sys.exit(f"error: {key} is the canonical source; choose a vendor directory, not .agents/")
-        if dest.exists() and not args.force:
-            if create_only:
-                continue
-            if key not in known:
-                kept.append(f"{key} (exists, not installed by the toolkit)")
-                continue
-            if known[key] != sha256(dest):
-                kept.append(f"{key} (edited since last record)")
-                continue
+def cmd_build(args):
+    if not re.fullmatch(r"[a-z0-9-]+", args.vendor):
+        sys.exit("error: --vendor must be lowercase letters, digits and dashes")
+    market = SOURCE / "dist" / args.vendor
+    root = market / PLUGIN
+    if market.exists():
+        shutil.rmtree(market)
+    for src, rel in plan(args.agents_ext):
         data = src.read_bytes()
         if src.suffix in TEXT_SUFFIXES:
-            data = rewrite(data.decode(), args).encode()
-        if not args.dry_run:
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_bytes(data)
-            known[key] = sha256(dest)
-        written.append(key)
-
-    stale, pruned = [], []
-    for key in sorted(k for k in known if k not in wanted):
-        path = target / key
-        if not path.exists():
-            if not args.dry_run:
-                del known[key]
-            continue
-        unedited = sha256(path) == known[key]
-        if args.prune and unedited and not args.dry_run:
-            path.unlink()
-            del known[key]
-            pruned.append(key)
-        else:
-            stale.append(key if unedited else f"{key} (edited, not pruned)")
-
-    if not args.dry_run:
-        manifest.update(vendor=args.vendor, source_commit=source_commit())
-        (target / MANIFEST).write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
-
-    prefix = "would write" if args.dry_run else "written"
-    for key in written:
-        print(f"{prefix}: {key}")
-    for line in kept:
-        print(f"kept: {line}")
-    for key in pruned:
-        print(f"pruned: {key}")
-    for key in stale:
-        print(f"stale: {key}")
+            text = rewrite(data.decode(), root.as_posix(), args.agents_ext)
+            if rel.name == "SKILL.md" and len(rel.parts) == 3:
+                text = mark(text)
+            data = text.encode()
+        dest = root / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(data)
+        print(f"written: {dest.relative_to(SOURCE).as_posix()}")
+    build = {"vendor": args.vendor, "source": SOURCE.as_posix(), "source_commit": source_commit()}
+    (root / "build.json").write_text(json.dumps(build, indent=2) + "\n")
+    print(f"plugin root: {root}")
+    print(f"marketplace root: {market}")
 
 
-def cmd_record(args):
+def cmd_project(args):
     target = Path(args.target).resolve()
-    manifest = load_manifest(target)
-    for key in list(manifest["files"]):
-        path = target / key
-        if path.is_file():
-            manifest["files"][key] = sha256(path)
-        else:
-            print(f"missing: {key}")
-            del manifest["files"][key]
-    (target / MANIFEST).write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
-    print(f"recorded {len(manifest['files'])} files in {MANIFEST}")
+    for src in sorted((SOURCE / "docs" / "project").glob("*.md")):
+        dest = target / "docs" / "project" / src.name
+        if dest.exists():
+            print(f"kept: docs/project/{src.name}")
+            continue
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dest)
+        print(f"created: docs/project/{src.name}")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
 
-    copy = sub.add_parser("copy", help="copy or update canonical files into the target")
-    copy.add_argument("--target", required=True, help="project root to install into")
-    copy.add_argument("--vendor", required=True, help="vendor name, stored in the manifest")
-    copy.add_argument("--skills-dir", required=True, help="skills directory, relative to target")
-    copy.add_argument("--agents-dir", help="subagents directory; omit if the vendor has none or needs another format")
-    copy.add_argument("--agents-ext", default=".md", help="subagent file suffix (default .md)")
-    copy.add_argument("--rules-dir", help="rules directory; omit to inline rules into the instructions file")
-    copy.add_argument("--force", action="store_true", help="overwrite edited or foreign files")
-    copy.add_argument("--prune", action="store_true", help="delete unedited files no longer in the toolkit")
-    copy.add_argument("--dry-run", action="store_true", help="list what would change, write nothing")
-    copy.set_defaults(func=cmd_copy)
+    build = sub.add_parser("build", help="regenerate dist/<vendor>/research-toolkit/ from .agents/")
+    build.add_argument("--vendor", required=True, help="vendor name, used as the dist/ folder name")
+    build.add_argument("--agents-ext", default=".md", help="subagent file suffix (default .md)")
+    build.set_defaults(func=cmd_build)
 
-    record = sub.add_parser("record", help="record installed file hashes after tailoring")
-    record.add_argument("--target", required=True, help="project root that was installed into")
-    record.set_defaults(func=cmd_record)
+    project = sub.add_parser("project", help="create missing project-knowledge docs in a project")
+    project.add_argument("--target", required=True, help="project root")
+    project.set_defaults(func=cmd_project)
 
     args = parser.parse_args()
     args.func(args)
