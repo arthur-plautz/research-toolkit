@@ -20,7 +20,7 @@ Research work in an agentic coding session tends to drift: the same questions ge
 3. In your project, run `/update-project-knowledge` — this interviews you (one question at a time, with a recommended answer offered for each) to fill in `docs/project/overview.md`, `architecture.md`, `analysis.md`, and `research.md`.
 4. Start working. `/project-knowledge` auto-loads that context before any non-trivial task; the other skills below are invoked as needed.
 
-The skills stay in the clone, not in your projects, so your project's own skills sit apart from the toolkit's, which are namespaced where the vendor supports it and always tagged `metadata: {source: research-toolkit}`. To update, `git pull` the clone and ask the agent to follow `INSTALL.md` again: the rebuilt plugin reaches every project, and the agent tells you which projects need their `AGENTS.md` section refreshed. Teammates each need their own clone with the plugin built.
+The skills stay in the clone, not in your projects, so your project's own skills sit apart from the toolkit's, which are namespaced where the vendor supports it and always tagged `metadata: {source: research-toolkit}`. To update, run `/update-toolkit` in any project: it pulls the clone, rebuilds and re-registers the plugin, which then reaches every project, and refreshes that project's `AGENTS.md` section if the toolkit's rules changed. Run it in each other project to refresh theirs. Teammates each need their own clone with the plugin built.
 
 ## What's in here
 
@@ -66,6 +66,7 @@ docs/
 | `/teach` | Learn a topic over multiple sessions; keeps a mission, resources, lessons, and learning records in the current directory. |
 | `/retro` | Review a past session and suggest improvements to the agent's environment (navigation, automated checks, steering files). |
 | `/writing-for-agents` | Write or tighten agent-facing text: `AGENTS.md`, skills, prompts. |
+| `/update-toolkit` | Pull the toolkit clone, rebuild and re-register the plugin, and refresh the project's toolkit section. |
 
 ### Agents
 
